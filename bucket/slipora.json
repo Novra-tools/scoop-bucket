@@ -1,0 +1,42 @@
+{
+  "version": "3.2.0",
+  "description": "Cross-platform keyboard and mouse sharing across macOS and Windows",
+  "homepage": "https://slipora.app/",
+  "license": "Proprietary",
+  "architecture": {
+    "64bit": {
+      "url": "https://slipora-update.novratools.workers.dev/download/v3.2.0/Slipora_3.2.0_x64-setup.exe#/setup.exe",
+      "hash": "626dab29c4d3ca123b84ddff3eb6fdfd6b7d7358324ab56869cce6fd9e5d062f"
+    },
+    "arm64": {
+      "url": "https://slipora-update.novratools.workers.dev/download/v3.2.0/Slipora_3.2.0_arm64-setup.exe#/setup.exe",
+      "hash": "ac798bf38e188a532f6aaf3704e064fc3d739aab294fb8798158b55abe60c222"
+    }
+  },
+  "installer": {
+    "script": [
+      "Start-Process -FilePath \"$dir\\setup.exe\" -ArgumentList '/S' -Wait",
+      "Remove-Item \"$dir\\setup.exe\" -Force -ErrorAction SilentlyContinue"
+    ]
+  },
+  "uninstaller": {
+    "script": [
+      "$uninst = Get-ChildItem -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*', 'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Get-ItemProperty | Where-Object { $_.DisplayName -like 'Slipora*' } | Select-Object -First 1 -ExpandProperty UninstallString",
+      "if ($uninst) { $exe = $uninst.Trim('\"'); if (Test-Path $exe) { Start-Process -FilePath $exe -ArgumentList '/S' -Wait } }"
+    ]
+  },
+  "checkver": {
+    "url": "https://slipora-update.novratools.workers.dev/latest.json",
+    "jsonpath": "$.version"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://slipora-update.novratools.workers.dev/download/v$version/Slipora_$version_x64-setup.exe#/setup.exe"
+      },
+      "arm64": {
+        "url": "https://slipora-update.novratools.workers.dev/download/v$version/Slipora_$version_arm64-setup.exe#/setup.exe"
+      }
+    }
+  }
+}
